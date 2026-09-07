@@ -1,0 +1,183 @@
+---
+title: "Data Cubes - Prodes Caatinga 2026"
+output: html_document
+date: ""
+---
+
+```{=html}
+
+<style>
+body {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 12pt;
+  line-height: 1.5;
+}
+
+.main-container {
+  font-family: "Times New Roman", Times, serif;
+  line-height: 1.5;
+}
+
+/* Aumentar fonte dos códigos R */
+pre, pre code {
+  font-size: 12pt !important;
+  line-height: 1.5 !important;
+}
+
+/* Fonte dos códigos inseridos no texto */
+code {
+  font-size: 11pt;
+}
+</style>
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  comment = NA
+)
+```
+
+#### **Technical Report - Satellite Image Time Series Analysis on Earth Observation Data Cubes (SITS)**
+
+##### **National Institute for Space Research (INPE)**
+
+##### **Brazilian Biomes Monitoring Program (BiomasBR)**
+
+##### **Coordinators:** Cláudio A. Almeida and Silvana Amaral
+
+##### **Responsible Team:** Gustavo F. B. Arcoverde, Luciana de S. Soler, Aline R. Silva, Daiany C. Joner, Fabiana C. de O. Santos, Janaina S. Maia, Jeanne R. de A. Franco, Júlia A. Pereira and Renato A. Pinto
+
+### **1 Introdução**
+
+O Programa de Monitoramento do Desmatamento dos Biomas Brasileiros por Satélite (PRODES) é coordenado pelo Instituto Nacional de Pesquisas Espaciais (INPE) desde 1988 e tem como objetivo calcular as taxas anuais de desmatamento (Silva et al., 2024; Arcoverde et al., 2024). O PRODES constitui a principal fonte de dados do governo federal sobre supressão de vegetação nativa, sendo essencial para políticas ambientais (Pereira et al., 2024).
+
+Para detectar o desmatamento de forma automatizada e auxiliar no mapeamento da supressão da vegetação nativa pelos analistas, são utilizadas amostras de classes de uso e cobertura da terra e imagens de satélite disponibilizadas pelo Brazil Data Cube (BDC) com a finalidade de gerar modelos de inteligência artificial e classificar de mapas (Simoes et al., 2021; Simoes et al., 2023). O BDC é uma infraestrutura desenvolvida pelo INPE que disponibiliza grande acervo de imagens de satélite em quadrículas fixas (tiles) e séries temporais organizadas em formato de cubos de dados, facilitando o acesso e o processamento de grandes volumes de dados de observação da Terra (Ferreira et al., 2020).
+
+As séries temporais das imagens de satélite são processadas utilizando a biblioteca *sits* (Satellite Image Time Series) desenvolvida pelo INPE em parceria com a Embrapa e a Universidade de Münster (Simoes et al., 2021; Simoes et al., 2023). O *sits* é empregado no software R e aplicado na seguinte ordem: 1) criação dos cubos de dados; 2) treinamento de modelo de machine learing; 3) classificação do uso e cobertura da terra; 4) geração dos mapas de probabilidade de classes; 5) e geração dos mapas de incerteza. Estes últimos definem a confiabilidade das áreas classificadas.
+
+Nesse relatório, serão apresentadas as regiões de interesse, as classes de uso e cobertura da terra e a etapa inicial da criação do cubo de dados, em que definimos o período das séries temporais, as bandas espectrais, as regiões para classificação dos mapas e a fonte dos dados onde estão disponibilizadas as imagens de satélite.
+
+Os mapas classificados para mapeamento do Prodes Caatinga de 2026 do BiomasBR são gerados a partir das imagens Sentinel-2 do BDC. A tabela 1 apresenta os principais parâmetros dessas imagens.
+
+**Table 1.** Description of the characteristics of the Sentinel-2 image cube.
+
+| **Item**             | **Description**                                     |
+|-------------------------|----------------------------------------------|
+| Collection           | `S2-16D-2` (BDC catalog); `SENTINEL-2-16D` (*sits*) |
+| Satellite / Sensor   | Sentinel-2A / MSI                                   |
+| Spatial Resolution   | 10 meters                                           |
+| Grid / Projection    | BDC SM V2 / Albers Equal Area                       |
+| Temporal Composition | 16 days (Least Cloud Cover First)                   |
+| Temporal Coverage    | From 01/01/2017 up to 02/12/2026                    |
+
+### **2 Classes de uso e cobertura da terra**
+
+Foram definidas sete classes de uso e cobertura da terra, entre elas: Áreas Naturais Não Vegetadas (afloramentos rochosos e areias), Corpos Hídricos, Vegetação Herbácea, Vegetação Arbórea Natural, Queimadas e Supressão, esta caracterizada pelo solo exposto sem vegetação ou com vegetação herbácea regenerante (Figura 1). Houve coletas variando de 40 a 60 amostras por classe e, após a primeira classificação, coletas adicionais usando mapas de incerteza para permitir correções da primeira classificação e posterior ciração do mapa final classificado. As amostras foram coletadas prioritariamente fora da máscara de desmatamento acumulado até 2025, disponibilizada pelo TerraBrasilis.
+
+![**Figura 1.** Land use and land cover classes.](classes.png)
+
+### **3 Seleção de tiles processados para classificação**
+
+O processamento dos tiles para classificação automática da supressão da vegetação nativa, foi feito no bioma Caatinga que abrange uma extensa área do Nordeste brasileiro e parte do norte de Minas Gerais, distribuindo-se pelos estados de Alagoas, Bahia, Ceará, Paraíba, Pernambuco, Piauí, Rio Grande do Norte e Sergipe, além de incluir uma pequena porção do sudeste do Maranhão (Figura 2), conforme descrito por da Silva, Leal & Tabarelli (2017).
+
+Para o PRODES Caatinga 2026, a área do bioma foi sobreposta ao grid do BDC (Brazilian Data Cube), resultando na identificação de 113 tiles a serem considerados no processo de mapeamento. A Figura 2 apresenta a distribuição espacial desses tiles dentro do limite do bioma, servindo como base para a organização das etapas de classificação automática e interpretação visual.
+
+Em seguida, definiu-se quais tiles seriam processados com o pacote sits e quais permaneceriam exclusivamente sob interpretação manual. Essa definição não foi baseada em métricas de complexidade espectral ou geométrica, mas sim em critérios operacionais e históricos como tiles de borda, com baixa área útil e recortes irregulares; tiles com grande proporção de área ocupada pela máscara PRODES; e tiles onde a predominância de áreas já mapeadas previamente inviabilizava o uso eficiente da classificação automática. Esses tiles foram categorizados como TRIV (Tiles Restritos para Interpretação Visual), indicando que seriam tratados exclusivamente por interpretação visual. Ao todo, dos 113 tiles da Caatinga, 31 tiles foram classificados como TRIV e 82 tiles foram processados com o uso do sits, correspondendo a 72,6% do total da Caatinga (Figura 3).
+
+![**Figura 2.** Localização do bioma Caatinga e distribuição dos tiles BDC utilizados no PRODES Caatinga 2026.](map_caatinga_tiles_brazil.png)
+
+![**Figura 3.** Mapa dos tiles da Caatinga que foram restritos para interpretação visual (TRIV) e processados pelo SITS.](map_tiles_trivs.png)
+
+### **4 Criação do cubo de dados pelo SITS**
+
+Foram utilizadas imagens de satélite multitemporais armazenadas em cubo de dados pela fonte BDC. Foi escolhido o ano de 2026 como referência para o mapeamento da supressão da vegetação nativa e um intervalo temporal de..., considerando as imagens com menor porcentagem de cobertura de nuvens.
+
+Foram utilizadas 10 bandas do sensor, incluindo: B02 (Blue), B03 (Green), B04 (Red), B05 (Red Edge 1), B06 (Red Edge 2), B07 (Red Edge 3), B08 (NIR), B11 (SWIR 16), B12 (SWIR 22), B8A (NIR 08) e a camada de nuvem CLOUD disponibilizada pelo servidor.
+
+Abaixo estão os códigos utilizados no software R para criação do cubo de dados e posterior classificação com modelos de machine learning:
+
+**Configuração do Ambiente**
+
+```{r echo=TRUE, message=FALSE, warning=FALSE}
+
+library(tibble)                # Criação de tabelas simples
+library(sits)                  # Séries temporais de imagens 
+library(kohonen)               # Mapas Auto-Organizáveis (SOM)
+library(randomForestExplainer) # Interpretação de Random Forest
+library(luz)                   # Interface de alto nível para Torch
+library(torch)                 # Biblioteca para Deep Learning em R
+library(tidyverse)             # Manipulação e visualização de dados
+library(terra)                 # Dados espaciais (raster e vetores)
+library(raster)                # Dados raster (legado)
+library(sf)                    # Dados vetoriais (Simple Features)
+```
+
+**Criação do cubo de dados SITS**
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+
+cubo <- sits_cube(
+  source     = "BDC",
+  collection = "SENTINEL-2-16D",
+  tiles      = "034018",
+  start_date = "2025-07-28",
+  end_date   = "2026-12-31")
+```
+
+``` r
+cubo <- sits_cube(
+  source     = "BDC",
+  collection = "SENTINEL-2-16D",
+  tiles      = "034018",
+  start_date = "2025-07-28",
+  end_date   = "2026-12-31")
+```
+
+**Explorar bandas e série temporal do cubo**
+
+```{r echo=TRUE, message=FALSE, warning=FALSE, paged.print=TRUE}
+
+sits_bands(cubo)
+sits_timeline(cubo)
+```
+
+**Selecionar bandas para a análise**
+
+```{r message=FALSE, warning=FALSE, include=FALSE, paged.print=TRUE}
+
+sits_select(
+  data  = cubo,
+  bands = c("B02", "B03", "B04", "B05", "B06", 
+            "B07", "B08", "B11", "B12", "B8A", 
+            "CLOUD"))
+```
+
+``` r
+sits_select(
+  data  = cubo,
+  bands = c("B02", "B03", "B04", "B05", "B06", 
+            "B07", "B08", "B11", "B12", "B8A", 
+            "CLOUD"))
+```
+
+**Salvar cubo de dados**
+
+```{r echo=TRUE, message=FALSE, warning=FALSE}
+
+saveRDS(cubo, file = "cubo.rds")
+```
+
+**Visualizar mapa do cubo de dados**
+
+```{r echo=TRUE, fig.height=6, fig.width=6, message=FALSE, warning=FALSE}
+
+plot(
+     cubo, 
+     red   = "B08", 
+     green = "B11", 
+     blue  = "B04", 
+     date  = "2026-11-17") 
+```
