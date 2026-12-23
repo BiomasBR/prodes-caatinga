@@ -65,7 +65,7 @@ Os mapas classificados para mapeamento do Prodes Caatinga de 2026 do BiomasBR s�
 **Table 1.** Description of the characteristics of the Sentinel-2 image cube.
 
 | **Item**             | **Description**                                     |
-|-------------------------|----------------------------------------------|
+|--------------------------|----------------------------------------------|
 | Collection           | `S2-16D-2` (BDC catalog); `SENTINEL-2-16D` (*sits*) |
 | Satellite / Sensor   | Sentinel-2A / MSI                                   |
 | Spatial Resolution   | 10 meters                                           |
@@ -81,7 +81,7 @@ Foram definidas sete classes de uso e cobertura da terra, entre elas: Áreas Nat
 
 ### **3 Seleção de tiles processados para classificação**
 
-O processamento dos tiles para classificação automática da supressão da vegetação nativa, foi feito no bioma Caatinga que abrange uma extensa área do Nordeste brasileiro e parte do norte de Minas Gerais, distribuindo-se pelos estados de Alagoas, Bahia, Ceará, Paraíba, Pernambuco, Piauí, Rio Grande do Norte e Sergipe, além de incluir uma pequena porção do sudeste do Maranhão (Figura 2), conforme descrito por da Silva, Leal & Tabarelli (2017).
+O processamento dos tiles para classificação automática da supressão da vegetação nativa, foi feito no bioma Caatinga que abrange uma extensa área do Nordeste brasileiro e parte do norte de Minas Gerais, além de incluir uma pequena porção do sudeste do Maranhão (Figura 2), conforme descrito por da Silva, Leal & Tabarelli (2017).
 
 Para o PRODES Caatinga 2026, a área do bioma foi sobreposta ao grid do BDC (Brazilian Data Cube), resultando na identificação de 113 tiles a serem considerados no processo de mapeamento. A Figura 2 apresenta a distribuição espacial desses tiles dentro do limite do bioma, servindo como base para a organização das etapas de classificação automática e interpretação visual.
 
