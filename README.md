@@ -1,7 +1,7 @@
 Prodes-Caatinga experiments and pipelines developed using the SITS package
 ================
 
-<img src="./docs/figures/logo-biomas-br.png" align="right" height="82" width="90"/>
+<img src="./docs/figures/logo-biomas-br.png" align="right" height="90" width="95"/>
 
 This repository brings together reproducible experiments and processing pipelines
 from the Prodes-Caatinga project, developed using the SITS package. Its purpose
